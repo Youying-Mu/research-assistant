@@ -3,12 +3,11 @@
 import { useState } from 'react';
 
 export default function Home() {
-  // 定义状态（像小盒子，用来存数据）
   const [paperText, setPaperText] = useState('');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // 分析论文的函数
+  // 分析论文的函数（调用自己的后端API）
   const analyzePaper = async () => {
     if (!paperText.trim()) {
       alert('请输入论文内容');
@@ -17,34 +16,34 @@ export default function Home() {
 
     setLoading(true);
     
-    // 模拟AI分析（先用假数据测试界面）
-    setTimeout(() => {
-      setResult({
-        researchQuestion: {
-          core: "如何用AI自动分析论文结构？",
-          problem: "研究人员阅读论文耗时，需要自动化工具"
+    try {
+      // 调用自己的API路由
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        method: {
-          model: "GPT-3.5-turbo",
-          design: "输入论文文本，通过prompt工程提取关键信息",
-          metrics: "人工评估准确率"
-        },
-        innovation: {
-          theory: "提出了论文结构化的新方法",
-          tech: "结合提示词工程和JSON输出",
-          application: "可应用于学术研究辅助"
-        },
-        limitations: {
-          method: "依赖API的准确性",
-          experiment: "未在长篇论文测试",
-          improvement: "需要增加更多论文类型的测试"
-        }
+        body: JSON.stringify({ text: paperText })
       });
+
+      const data = await response.json();
+      console.log('API返回原始数据:', data);
+
+      if (data.error) {
+        alert('错误：' + data.error);
+        console.error(data);
+      } else {
+        setResult(data);
+      }
+    } catch (error) {
+      alert('网络错误：' + error.message);
+      console.error(error);
+    } finally {
       setLoading(false);
-    }, 2000); // 2秒后返回结果，模拟网络延迟
+    }
   };
 
-  return (
+return (
     <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
       {/* 标题 */}
       <h1 style={{ fontSize: '2.5rem', textAlign: 'center', color: '#333' }}>
@@ -113,32 +112,25 @@ export default function Home() {
                 {/* 研究问题 */}
                 <div style={{ marginBottom: '20px' }}>
                   <h3 style={{ color: '#0070f3', marginBottom: '10px' }}>📌 研究问题</h3>
-                  <p><strong>核心问题：</strong>{result.researchQuestion.core}</p>
-                  <p><strong>解决痛点：</strong>{result.researchQuestion.problem}</p>
+                  <p>{result.researchQuestion || '无'}</p>
                 </div>
                 
                 {/* 方法 */}
                 <div style={{ marginBottom: '20px' }}>
                   <h3 style={{ color: '#0070f3', marginBottom: '10px' }}>⚙️ 方法</h3>
-                  <p><strong>模型：</strong>{result.method.model}</p>
-                  <p><strong>设计：</strong>{result.method.design}</p>
-                  <p><strong>指标：</strong>{result.method.metrics}</p>
+                  <p>{result.method || '无'}</p>
                 </div>
                 
                 {/* 创新点 */}
                 <div style={{ marginBottom: '20px' }}>
                   <h3 style={{ color: '#0070f3', marginBottom: '10px' }}>💡 创新点</h3>
-                  <p><strong>理论：</strong>{result.innovation.theory}</p>
-                  <p><strong>技术：</strong>{result.innovation.tech}</p>
-                  <p><strong>应用：</strong>{result.innovation.application}</p>
+                  <p>{result.innovation || '无'}</p>
                 </div>
                 
                 {/* 潜在不足 */}
                 <div>
                   <h3 style={{ color: '#0070f3', marginBottom: '10px' }}>⚠️ 潜在不足</h3>
-                  <p><strong>方法局限：</strong>{result.limitations.method}</p>
-                  <p><strong>实验局限：</strong>{result.limitations.experiment}</p>
-                  <p><strong>改进空间：</strong>{result.limitations.improvement}</p>
+                  <p>{result.limitations || '无'}</p>
                 </div>
               </div>
             )}
@@ -149,7 +141,7 @@ export default function Home() {
       {/* 底部说明 */}
       <hr style={{ margin: '40px 0 20px', border: '1px solid #eee' }} />
       <p style={{ textAlign: 'center', color: '#999' }}>
-        科研助手 v1.0 - 智能分析论文结构，提取核心信息
+        科研助手 v1.0 - 调用后端API
       </p>
     </main>
   );
